@@ -1,0 +1,609 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="TaleemAI: a personalized learning assistant for students. Ask questions, summarize notes and practise MCQs. Works offline in this edition.">
+<title>TaleemAI - Personalized Learning Assistant</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b6e4f'/%3E%3Cpath d='M12 24 32 14l20 10-20 10z' fill='%23fff'/%3E%3Cpath d='M20 32v10c0 4 5 8 12 8s12-4 12-8V32l-12 6z' fill='%23cfeadf'/%3E%3C/svg%3E">
+<style>
+:root{--green:#0b6e4f;--green-dark:#084d38;--green-mid:#12896140;--green-soft:#e4f3ec;--amber:#f2b134;--ink:#17231e;--muted:#53625b;--line:#d6e0da;--bg:#f6f9f6;--card:#fff;--warn:#8a4b00;--warn-bg:#fff4e0;--bad:#a12626;--bad-bg:#fdeaea;--shadow:0 1px 2px rgba(16,40,30,.06),0 6px 20px rgba(16,40,30,.06);font-family:Inter,'Segoe UI',system-ui,-apple-system,Roboto,Arial,sans-serif;color:var(--ink);color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--green:#2fb386;--green-dark:#8ee0bf;--green-soft:#15352a;--ink:#e8f1ec;--muted:#a3b5ac;--line:#294238;--bg:#0f1a15;--card:#16251e;--warn:#ffcf8a;--warn-bg:#3a2a10;--bad:#ff9d9d;--bad-bg:#3a1a1a;--shadow:none;color-scheme:dark}
+ .hero{background:linear-gradient(135deg,#0a4d38,#0b6e4f)!important}.cta,.primary{color:#06231a!important}input,select,textarea{background:#101c17!important}.option,.setbtn,.chip,.ghost{background:var(--card)!important}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);line-height:1.6;font-size:16px}
+.wrap{max-width:980px;margin:0 auto;padding:0 18px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.skip{position:absolute;left:-999px;top:8px;background:#fff;color:#000;padding:8px 12px;border-radius:8px;z-index:20}.skip:focus{left:8px}
+:focus-visible{outline:3px solid #1a73e8;outline-offset:2px}
+svg.i{width:1.2em;height:1.2em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.2em;flex:none}
+.top{background:var(--green);color:#fff;position:sticky;top:0;z-index:10;box-shadow:0 2px 10px rgba(0,0,0,.15)}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:10px;padding-bottom:10px}
+.brand{display:flex;gap:10px;align-items:center;color:#fff;text-decoration:none;font-weight:800;font-size:1.3rem}
+.logo{width:36px;height:36px;border-radius:10px;background:#fff;color:#0b6e4f;display:grid;place-items:center;font-weight:800}
+#nav{display:flex;gap:2px;overflow-x:auto}
+#nav button{background:none;border:0;color:#e5f5ee;font:inherit;font-size:.93rem;font-weight:600;padding:8px 12px;border-radius:8px;cursor:pointer;white-space:nowrap}
+#nav button:hover{background:rgba(255,255,255,.14)}#nav button.active{background:#fff;color:#084d38}
+.modebar{background:#073d2c;color:#cfeadf;font-size:.82rem;padding:6px 0;text-align:center}
+.crumb{display:flex;align-items:center;gap:8px;padding:14px 0 0;flex-wrap:wrap;color:var(--muted);font-size:.92rem}
+.crumb button{display:inline-flex;gap:6px;align-items:center}
+button{font:inherit;cursor:pointer}button:disabled{opacity:.5;cursor:not-allowed}
+.primary,.cta{background:var(--green);color:#fff;border:0;border-radius:10px;padding:11px 20px;font-weight:700;display:inline-flex;gap:8px;align-items:center;justify-content:center}.primary:hover:not(:disabled){background:var(--green-dark);color:#fff}
+.cta{background:var(--amber);color:#2b1d00}.cta:hover{filter:brightness(.95)}
+.ghost{background:var(--card);color:var(--green-dark);border:1px solid var(--green);border-radius:10px;padding:7px 14px;font-weight:600;display:inline-flex;gap:6px;align-items:center}.ghost:hover{background:var(--green-soft)}
+.danger{background:var(--bad);color:#fff;border:0;border-radius:10px;padding:9px 16px;font-weight:700}
+.link{background:none;border:0;color:var(--green-dark);text-decoration:underline;padding:4px}
+h1,h2,h3,h4{line-height:1.25}h2{margin:26px 0 6px;font-size:1.45rem}h3{margin:0 0 8px;font-size:1.1rem}
+h4{margin:16px 0 4px;font-size:.85rem;color:var(--green-dark);text-transform:uppercase;letter-spacing:.05em}
+.lead{color:var(--muted);margin:0 0 10px}
+.label{font-weight:600;font-size:.9rem;display:block;margin:12px 0 4px}
+select,input[type=text],textarea{width:100%;font:inherit;color:var(--ink);background:#fff;border:1px solid #b9c7bf;border-radius:10px;padding:11px 12px}
+textarea{resize:vertical}
+.row{display:flex;gap:10px}.row input{flex:1}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.hero{margin-top:18px;border-radius:20px;background:linear-gradient(135deg,#0b6e4f,#12a37a);color:#fff;padding:38px 28px;position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;right:-60px;top:-60px;width:260px;height:260px;border-radius:50%;background:rgba(255,255,255,.08)}
+.hero-in{position:relative;max-width:640px}.eyebrow{margin:0 0 8px;font-size:.85rem;letter-spacing:.06em;text-transform:uppercase;opacity:.9}
+.hero h1{margin:0 0 10px;font-size:2.2rem}.hero-sub{margin:0 0 18px;font-size:1.05rem;opacity:.95}
+.hero-form{display:flex;gap:10px;max-width:560px}.hero-form input{flex:1;border:0}
+.hero .chip{background:rgba(255,255,255,.16);color:#fff;border-color:rgba(255,255,255,.35)}.hero .chip:hover{background:rgba(255,255,255,.28)}
+.chips{margin-top:10px}.chip{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:.86rem;color:var(--green-dark);margin:4px 6px 0 0}.chip:hover{background:var(--green-soft)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:16px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;text-align:center;box-shadow:var(--shadow)}
+.stat b{display:block;font-size:1.7rem;color:var(--green-dark);line-height:1.1}.stat span{font-size:.85rem;color:var(--muted)}
+.cards3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.action{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;text-align:left;box-shadow:var(--shadow);color:var(--ink);transition:transform .15s,border-color .15s}
+.action:hover{transform:translateY(-2px);border-color:var(--green)}
+.action .ic{width:44px;height:44px;border-radius:12px;background:var(--green-soft);color:var(--green-dark);display:grid;place-items:center;font-size:1.3rem;margin-bottom:10px}
+.action b{display:block;font-size:1.05rem}.action span{color:var(--muted);font-size:.92rem}
+.subjects{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+.subj{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;text-align:left;display:flex;gap:12px;align-items:center;color:var(--ink)}.subj:hover{border-color:var(--green);background:var(--green-soft)}
+.badge{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-weight:800;color:#fff;flex:none}
+.subj small{display:block;color:var(--muted)}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;counter-reset:s}
+.step{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 16px 16px 58px;position:relative}
+.step:before{counter-increment:s;content:counter(s);position:absolute;left:14px;top:14px;width:32px;height:32px;border-radius:50%;background:var(--green);color:#fff;display:grid;place-items:center;font-weight:800}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:8px}
+.panelbox{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.panelbox ul{margin:6px 0;padding-left:20px}
+.banner{margin-top:18px;background:var(--green-soft);border:1px solid var(--line);border-radius:14px;padding:14px 18px;display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-top:16px;box-shadow:var(--shadow)}
+.card p{margin:6px 0}.card ul,.card ol{margin:6px 0;padding-left:22px}
+.qline{font-weight:700}.meta{color:var(--muted);font-size:.88rem}.fallback{background:var(--green-soft)}
+.error{margin-top:14px;background:var(--bad-bg);color:var(--bad);border-radius:10px;padding:12px 14px}
+.caveat{background:var(--warn-bg);color:var(--warn);border-radius:8px;padding:10px 12px}
+.setlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;margin-top:8px}
+.setbtn{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;text-align:left;font-size:.9rem;color:var(--ink)}.setbtn:hover{background:var(--green-soft)}.setbtn small{display:block;color:var(--muted)}
+fieldset{border:0;padding:0;margin:12px 0 0;display:grid;gap:10px}
+.progress{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin-bottom:10px}.progress span{display:block;height:100%;background:linear-gradient(90deg,var(--green),#35c493);transition:width .3s}
+.option{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid #b9c7bf;border-radius:12px;cursor:pointer;background:var(--card);position:relative}
+.option:hover{border-color:var(--green)}.option input{position:absolute;opacity:0}.option:focus-within{outline:3px solid #1a73e8;outline-offset:2px}
+.option.selected,.option.correct{border-color:var(--green);background:var(--green-soft)}.option.wrong{border-color:var(--bad);background:var(--bad-bg)}
+.letter{width:28px;height:28px;border-radius:50%;background:var(--green-soft);color:var(--green-dark);display:grid;place-items:center;font-weight:700;font-size:.85rem;flex:none}
+.tag{margin-left:auto;font-size:.8rem;font-weight:700}
+.explain{margin-top:14px;padding:12px 14px;background:var(--green-soft);border-radius:10px}
+.endrow{display:flex;justify-content:flex-end;gap:10px;margin-top:16px;flex-wrap:wrap}
+.qtop{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.confirm{margin-top:12px;background:var(--warn-bg);color:var(--warn);border-radius:10px;padding:12px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.ok{color:var(--green-dark);font-weight:600}.bad{color:var(--bad);font-weight:600}.review li{margin-bottom:14px}
+.big{font-size:2.4rem;font-weight:800;color:var(--green-dark);line-height:1}
+.bars{display:grid;gap:10px;margin-top:8px}.barrow{display:grid;grid-template-columns:150px 1fr 90px;gap:10px;align-items:center;font-size:.92rem}
+.barbg{height:12px;background:var(--line);border-radius:99px;overflow:hidden}.barbg i{display:block;height:100%;background:var(--green);border-radius:99px}
+table{width:100%;border-collapse:collapse;font-size:.92rem}th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}
+.notice{margin:26px 0 8px;color:var(--muted);font-size:.88rem;border-left:4px solid var(--green);padding-left:12px}
+footer{margin-top:36px;padding:22px 0 40px;color:var(--muted);font-size:.85rem;border-top:1px solid var(--line)}
+@media(max-width:760px){.stats{grid-template-columns:repeat(2,1fr)}.cards3,.steps,.split,.grid2{grid-template-columns:1fr}.hero{padding:26px 18px}.hero h1{font-size:1.7rem}.hero-form,.row{flex-direction:column}.barrow{grid-template-columns:110px 1fr 70px}.bar{flex-direction:column;align-items:stretch;gap:4px}}
+@media print{.top,.modebar,.crumb,footer,.endrow,.chips,form{display:none!important}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap bar">
+  <a class="brand" href="#home" aria-label="TaleemAI home"><span class="logo" aria-hidden="true">T</span>TaleemAI</a>
+  <nav id="nav" aria-label="Main"></nav>
+</div></header>
+<div class="modebar" id="mode" role="note"></div>
+<div class="wrap" id="crumb"></div>
+<main id="main" class="wrap"><div id="panel"></div>
+  <p class="notice" role="note">TaleemAI Offline Edition answers from a built-in question bank written for this prototype. It is not a live AI model and can be incomplete or wrong. Check important facts against your textbook or teacher.</p>
+</main>
+<footer><div class="wrap"><p>Student prototype by Mahnoor Yasir (ID CLS-HT-2026-06) for the AI for Civic Solutions Hackathon 2026, Education track. Not an official education service. Please do not enter personal information. Progress is stored only in this browser.</p></div></footer>
+<script>
+'use strict';
+const SETS = [];
+function S(subject, title, qt, et, items) {
+  SETS.push({ subject, title, qt, et, items: items.map(function (s) { var i = s.indexOf('|'); return [s.slice(0, i), s.slice(i + 1)]; }) });
+}
+
+/* ---------- BIOLOGY ---------- */
+S('Biology','Cell parts','Which part of the cell {d}?','{a} {d}.',[
+'Nucleus|controls the activities of the cell and contains DNA','Mitochondria|can release energy from food through respiration','Ribosome|makes proteins','Chloroplast|carries out photosynthesis in plant cells','Cell membrane|controls what enters and leaves the cell','Cell wall|gives plant cells strength and support','Vacuole|stores water and dissolved substances','Cytoplasm|is the jelly-like fluid where many reactions take place']);
+S('Biology','Human organs','Which organ {d}?','{a} {d}.',[
+'Heart|pumps blood around the body','Lungs|can exchange oxygen and carbon dioxide with the blood','Kidneys|can filter waste from the blood to make urine','Liver|produces bile and processes nutrients','Brain|controls thinking, memory and body movement','Stomach|churns food and starts the digestion of protein','Small intestine|absorbs most digested food into the blood','Skin|is the largest organ of the body and protects it']);
+S('Biology','Vitamins','Which vitamin {d}?','{a} {d}.',[
+'Vitamin C|prevents scurvy','Vitamin D|helps the body absorb calcium and is made in the skin with sunlight','Vitamin A|is important for good eyesight','Vitamin K|helps blood to clot','Vitamin B12|is needed for healthy nerves and red blood cells']);
+S('Biology','Blood','Which part of blood {d}?','{a} {d}.',[
+'Red blood cells|can carry oxygen around the body','White blood cells|can fight infection','Platelets|can help blood to clot','Plasma|is the liquid part that carries cells and nutrients']);
+S('Biology','Plant parts','Which part of a plant {d}?','{a} {d}.',[
+'Roots|can absorb water and minerals from the soil','Stem|carries water and food and supports the plant','Leaf|makes food by photosynthesis','Flower|is the reproductive part of the plant','Seed|can grow into a new plant','Fruit|develops from the ovary and protects the seeds']);
+S('Biology','Life processes','What is the term for {d}?','{a} is the term for {d}.',[
+'Photosynthesis|the process by which plants make food using light, water and carbon dioxide','Respiration|the release of energy from food in cells','Digestion|breaking down large food molecules into small soluble ones','Excretion|the removal of waste products made by the body','Transpiration|the loss of water vapour from the leaves of plants','Osmosis|the movement of water through a partially permeable membrane','Diffusion|the movement of particles from a region of high concentration to low concentration','Evolution|the gradual change of species over many generations']);
+S('Biology','Nutrients','Which nutrient {d}?','{a} {d}.',[
+'Carbohydrates|can give the body quick energy','Proteins|can build and repair body tissue','Fats|can store energy and insulate the body','Fibre|can help digestion and prevent constipation','Calcium|builds strong bones and teeth','Iron|is needed to make haemoglobin','Water|makes up most of the weight of the human body']);
+S('Biology','Animal groups','Which group of animals {d}?','{a} {d}.',[
+'Mammals|feed their young with milk','Birds|have feathers and lay hard-shelled eggs','Reptiles|have dry scaly skin and are cold-blooded','Amphibians|live part of their life in water and part on land','Fish|breathe through gills and live in water','Insects|have six legs and three body parts']);
+S('Biology','Ecology terms','What is the term for {d}?','{a} is the term for {d}.',[
+'Producer|an organism that makes its own food, such as a plant','Consumer|an organism that eats other organisms','Decomposer|an organism that breaks down dead matter, such as fungi','Food chain|a sequence showing who eats whom','Habitat|the place where an organism lives','Herbivore|an animal that eats only plants','Carnivore|an animal that eats only meat','Omnivore|an animal that eats both plants and animals']);
+
+/* ---------- PHYSICS ---------- */
+S('Physics','SI units','Which unit measures {d}?','{a} is the unit that measures {d}.',[
+'Newton|force','Joule|energy or work','Watt|power','Pascal|pressure','Hertz|frequency','Volt|electric potential difference','Ampere|electric current','Ohm|electrical resistance','Kelvin|temperature on the SI scale','Metre|length','Kilogram|mass','Second|time']);
+S('Physics','Formulas','Which quantity is calculated as {d}?','{a} is calculated as {d}.',[
+'Speed|distance divided by time','Acceleration|change in velocity divided by time','Force|mass multiplied by acceleration','Density|mass divided by volume','Pressure|force divided by area','Work done|force multiplied by distance moved','Power|work done divided by time','Momentum|mass multiplied by velocity']);
+S('Physics','Laws and principles','Which law or principle states that {d}?','{a} states that {d}.',[
+"Newton's first law|an object stays at rest or keeps moving at constant speed unless a resultant force acts on it","Newton's second law|force equals mass multiplied by acceleration","Newton's third law|every action has an equal and opposite reaction","Law of universal gravitation|every mass attracts every other mass with a force that depends on the masses and the distance between them","Ohm's law|the current through a conductor is proportional to the voltage across it at constant temperature","Hooke's law|the extension of a spring is proportional to the force applied, up to its limit","Archimedes' principle|an object in a fluid feels an upthrust equal to the weight of the fluid it displaces"]);
+S('Physics','Forms of energy','Which form of energy is {d}?','{a} energy is {d}.',[
+'Kinetic|the energy of a moving object','Gravitational potential|stored in an object because of its height','Chemical|stored in food, fuel and batteries','Thermal|the energy of the moving particles in a hot object','Elastic potential|stored in a stretched or squashed spring','Nuclear|stored in the nucleus of an atom','Electrical|carried by moving charges in a circuit','Sound|carried by vibrations that travel as waves']);
+S('Physics','Light and sound','What is {d} called?','{a} is {d}.',[
+'Reflection|the bouncing of light off a surface','Refraction|the bending of light as it passes from one material into another','Dispersion|the splitting of white light into its colours','Diffraction|the spreading of waves around an obstacle or through a gap','Echo|sound reflected from a hard surface','Spectrum|the band of colours produced when white light is dispersed']);
+S('Physics','Electric circuits','Which component {d}?','{a} {d}.',[
+'Battery|provides the voltage that pushes current round a circuit','Resistor|limits the flow of current','Switch|opens or closes a circuit','Fuse|melts and breaks the circuit if the current is too high','Ammeter|measures electric current','Voltmeter|measures potential difference','Capacitor|stores electric charge','Diode|lets current flow in one direction only','Transformer|changes the voltage of an alternating current']);
+S('Physics','Solar system','Which planet {d}?','{a} {d}.',[
+'Mercury|is closest to the Sun','Venus|is the hottest planet','Earth|is the only planet known to support life','Mars|is known as the Red Planet','Jupiter|is the largest planet','Saturn|is famous for its bright rings','Uranus|rotates on its side','Neptune|is the farthest planet from the Sun']);
+S('Physics','Scientists','Who {d}?','{a} {d}.',[
+'Isaac Newton|formulated the laws of motion and gravitation','Albert Einstein|developed the theory of relativity','Marie Curie|pioneered research on radioactivity and won two Nobel Prizes','Galileo Galilei|improved the telescope and observed the moons of Jupiter','Charles Darwin|proposed evolution by natural selection','Alexander Fleming|discovered penicillin','Dmitri Mendeleev|created the first widely accepted periodic table','Abdus Salam|was the first Pakistani to win a Nobel Prize, in Physics in 1979','Ibn al-Haytham|wrote the Book of Optics and advanced the study of light','Stephen Hawking|wrote A Brief History of Time and studied black holes']);
+S('Physics','Changes of state','What is it called when {d}?','{a} is what we call it when {d}.',[
+'Melting|a solid changes into a liquid','Freezing|a liquid changes into a solid','Evaporation|a liquid changes into a gas at its surface','Condensation|a gas changes into a liquid','Sublimation|a solid changes directly into a gas','Boiling|a liquid changes into a gas throughout at its boiling point']);
+
+/* ---------- CHEMISTRY ---------- */
+S('Chemistry','Element symbols','What is the chemical symbol for {d}?','The chemical symbol for {d} is {a}.',[
+'H|hydrogen','He|helium','C|carbon','N|nitrogen','O|oxygen','Na|sodium','Mg|magnesium','Al|aluminium','Cl|chlorine','K|potassium','Ca|calcium','Fe|iron','Cu|copper','Zn|zinc','Ag|silver','Au|gold','Pb|lead','Hg|mercury','Sn|tin','S|sulphur','P|phosphorus','Si|silicon']);
+S('Chemistry','Chemical formulae','What is the chemical formula of {d}?','The chemical formula of {d} is {a}.',[
+'H2O|water','CO2|carbon dioxide','NaCl|common salt (sodium chloride)','O2|oxygen gas','NH3|ammonia','CH4|methane','HCl|hydrochloric acid','H2SO4|sulphuric acid','NaOH|sodium hydroxide','CaCO3|calcium carbonate (limestone)','C6H12O6|glucose','N2|nitrogen gas']);
+S('Chemistry','Acids in daily life','Which acid is found in {d}?','{a} is found in {d}.',[
+'Citric acid|lemons and oranges','Lactic acid|sour milk and yoghurt','Acetic acid|vinegar','Hydrochloric acid|the human stomach','Tartaric acid|grapes and tamarind','Formic acid|ant stings','Carbonic acid|fizzy soft drinks']);
+S('Chemistry','Atoms and matter','What is the term for {d}?','{a} is the term for {d}.',[
+'Atomic number|the number of protons in an atom','Mass number|the total number of protons and neutrons in an atom','Isotopes|atoms of the same element with different numbers of neutrons','Ion|an atom that has gained or lost electrons','Molecule|two or more atoms joined by chemical bonds','Compound|a substance made of two or more different elements chemically joined','Element|a substance made of only one type of atom','Mixture|two or more substances that are not chemically combined','Proton|a positively charged particle found in the nucleus','Electron|a negatively charged particle found outside the nucleus','Neutron|an uncharged particle found in the nucleus']);
+S('Chemistry','Periodic table groups','Which group of elements {d}?','{a} {d}.',[
+'Alkali metals|are very reactive metals in Group 1','Alkaline earth metals|are reactive metals in Group 2','Transition metals|are hard, dense metals in the middle block','Halogens|are reactive non-metals in Group 7','Noble gases|are unreactive gases in Group 0 (Group 18)']);
+S('Chemistry','Separation methods','Which method {d}?','{a} {d}.',[
+'Filtration|separates an insoluble solid from a liquid','Evaporation|obtains a dissolved solid from a solution by heating off the liquid','Distillation|separates liquids with different boiling points','Chromatography|separates substances by how far they travel up paper','Using a magnet|separates magnetic materials such as iron from other substances']);
+S('Chemistry','Metals','Which metal {d}?','{a} {d}.',[
+'Copper|is widely used for electrical wires','Aluminium|is light and used for aircraft and drink cans','Iron|is the main metal in steel','Gold|is very unreactive and used in jewellery','Mercury|is the only metal that is liquid at room temperature','Sodium|is so reactive that it is stored under oil','Zinc|is used to coat iron to stop it rusting','Silver|conducts electricity better than any other metal']);
+S('Chemistry','Gases','Which gas {d}?','{a} {d}.',[
+'Oxygen|is needed for burning and breathing','Carbon dioxide|turns limewater milky','Hydrogen|is the lightest gas and burns with a squeaky pop','Nitrogen|makes up about 78 percent of the air','Helium|is a light, unreactive gas used in balloons','Ozone|in the upper atmosphere absorbs harmful ultraviolet rays','Methane|is the main gas in natural gas','Chlorine|is used to disinfect drinking water']);
+
+/* ---------- MATHEMATICS ---------- */
+S('Mathematics','Shapes','Which shape {d}?','{a} {d}.',[
+'Triangle|has three sides','Square|has four equal sides and four right angles','Pentagon|has five sides','Hexagon|has six sides','Heptagon|has seven sides','Octagon|has eight sides','Decagon|has ten sides','Circle|has no corners, and every point on it is the same distance from the centre']);
+S('Mathematics','Geometry formulas','What is the formula for {d}?','The formula for {d} is {a}.',[
+'πr²|the area of a circle','2πr|the circumference of a circle','½ × base × height|the area of a triangle','length × width|the area of a rectangle','a² + b² = c²|Pythagoras theorem','4/3 πr³|the volume of a sphere','πr²h|the volume of a cylinder','length × width × height|the volume of a cuboid','½(a + b)h|the area of a trapezium']);
+S('Mathematics','Number and statistics terms','What is the term for {d}?','{a} is the term for {d}.',[
+'Prime number|a number with exactly two factors, 1 and itself','Composite number|a number with more than two factors','Even number|a whole number that is divisible by 2','Factor|a number that divides exactly into another number','Multiple|the result of multiplying a number by an integer','Integer|a whole number that can be positive, negative or zero','Fraction|a part of a whole, written as one number over another','Percentage|a number expressed as a part of 100','Square number|the result of multiplying a number by itself','Mean|the sum of the values divided by how many there are','Median|the middle value when the data are in order','Mode|the value that occurs most often','Range|the largest value minus the smallest value']);
+S('Mathematics','Angles','What is {d}?','{a} is {d}.',[
+'180°|the sum of the angles in a triangle','360°|the sum of the angles in a quadrilateral','90°|the size of a right angle','540°|the sum of the interior angles of a pentagon','720°|the sum of the interior angles of a hexagon','60°|the size of each angle in an equilateral triangle','45°|the size of each acute angle in an isosceles right-angled triangle','120°|the size of each interior angle of a regular hexagon']);
+S('Mathematics','Quick calculations','What is {d}?','{a} is {d}.',[
+'3.14|π to two decimal places','144|12 squared','1000|10 cubed','64|8 squared','125|5 cubed','7|the square root of 49','9|the square root of 81','0|the result of any number multiplied by zero','1|the result of dividing a non-zero number by itself','120|5 factorial']);
+S('Mathematics','Algebra','What is {d}?','{a} is {d}.',[
+'a² + 2ab + b²|the expansion of (a + b)²','a² − 2ab + b²|the expansion of (a − b)²','a² − b²|the expansion of (a + b)(a − b)','(−b ± √(b² − 4ac)) / 2a|the quadratic formula for ax² + bx + c = 0','y = mx + c|the equation of a straight line','b² − 4ac|the discriminant of a quadratic equation']);
+S('Mathematics','Roman numerals','What is the Roman numeral for {d}?','The Roman numeral for {d} is {a}.',[
+'I|1','V|5','X|10','L|50','C|100','D|500','M|1000','IX|9','XL|40']);
+S('Mathematics','Units and time','What is {d}?','{a} is {d}.',[
+'100|the number of centimetres in a metre','1000|the number of metres in a kilometre','60|the number of seconds in a minute','24|the number of hours in a day','365|the number of days in a normal year','12|the number of months in a year','7|the number of days in a week','3600|the number of seconds in an hour','52|the number of weeks in a year','10|the number of millimetres in a centimetre']);
+
+/* ---------- COMPUTER SCIENCE ---------- */
+S('Computer Science','Full forms','What does {d} stand for?','{d} stands for {a}.',[
+'Central Processing Unit|CPU','Random Access Memory|RAM','Read Only Memory|ROM','HyperText Markup Language|HTML','Cascading Style Sheets|CSS','Uniform Resource Locator|URL','Internet Protocol|IP','Local Area Network|LAN','World Wide Web|WWW','Structured Query Language|SQL','Artificial Intelligence|AI','Graphical User Interface|GUI','Application Programming Interface|API','Universal Serial Bus|USB','Portable Document Format|PDF','Hypertext Transfer Protocol|HTTP','Domain Name System|DNS']);
+S('Computer Science','Hardware','Which device {d}?','{a} {d}.',[
+'Keyboard|is used to type text and commands into a computer','Mouse|controls the pointer on the screen','Monitor|displays the output of a computer','Printer|produces a paper copy of a document','Scanner|converts paper documents into digital images','Speaker|produces sound output','Microphone|captures sound as input','Hard disk|stores data permanently inside a computer','Router|connects networks and directs data between them','Webcam|captures video as input']);
+S('Computer Science','Programming basics','What is the term for {d}?','{a} is the term for {d}.',[
+'Variable|a named place in memory that stores a value','Loop|code that repeats while a condition holds','Function|a reusable block of code that performs a task','Algorithm|a step-by-step set of instructions to solve a problem','Bug|an error in a program','Debugging|finding and fixing errors in a program','Array|a collection of items stored under one name and accessed by index','Conditional statement|code that runs only if a condition is true','Compiler|a program that translates source code into machine code','Operating system|software that manages the hardware and programs of a computer','Database|an organised collection of stored data','Syntax|the rules that define how code must be written','String|a sequence of characters','Boolean|a data type with only the values true and false']);
+S('Computer Science','Number systems','Which number system {d}?','{a} {d}.',[
+'Binary|uses only the digits 0 and 1','Decimal|uses the ten digits 0 to 9','Octal|uses the digits 0 to 7','Hexadecimal|uses the digits 0 to 9 and the letters A to F']);
+S('Computer Science','Data units','Which unit of data {d}?','{a} {d}.',[
+'Bit|is a single 0 or 1','Byte|is made of eight bits','Kilobyte|is about one thousand bytes','Megabyte|is about one million bytes','Gigabyte|is about one billion bytes']);
+S('Computer Science','Internet and security','What is the term for {d}?','{a} is the term for {d}.',[
+'Browser|software used to view web pages','Search engine|a service that finds web pages for the words you type','Firewall|security that filters traffic entering or leaving a network','Malware|software designed to harm a computer or steal information','Phishing|fake messages that trick people into giving away private information','Password|a secret word that proves who you are','Encryption|scrambling data so that only authorised people can read it','Antivirus|software that detects and removes malware','Cloud storage|saving files on internet servers instead of only on your own device','Email|messages sent electronically over the internet','Bandwidth|how much data can be sent over a connection in a given time']);
+S('Computer Science','Artificial intelligence','What is the term for {d}?','{a} is the term for {d}.',[
+'Artificial intelligence|computers performing tasks that normally need human intelligence','Machine learning|systems that learn patterns from data instead of following fixed rules','Dataset|a collection of data used to train or test a model','Neural network|a model inspired by connected neurons in the brain','Training|the process of teaching a model using data','Chatbot|a program that holds a conversation with users','Computer vision|AI that understands images and video','Natural language processing|AI that understands and produces human language','Algorithmic bias|unfair results caused by biased data or design','Prompt|the instruction or question given to an AI model']);
+
+/* ---------- PAKISTAN AND GEOGRAPHY ---------- */
+S('Geography','World capitals','What is the capital of {d}?','{a} is the capital of {d}.',[
+'Islamabad|Pakistan','New Delhi|India','Kabul|Afghanistan','Tehran|Iran','Beijing|China','Dhaka|Bangladesh','Kathmandu|Nepal','London|the United Kingdom','Washington, D.C.|the United States','Ankara|Turkey','Riyadh|Saudi Arabia','Cairo|Egypt','Tokyo|Japan','Paris|France','Berlin|Germany','Canberra|Australia','Ottawa|Canada','Abu Dhabi|the United Arab Emirates','Doha|Qatar','Moscow|Russia','Rome|Italy','Kuala Lumpur|Malaysia','Jakarta|Indonesia']);
+S('Pakistan Studies','Provincial capitals','What is the capital of {d}?','{a} is the capital of {d}.',[
+'Lahore|Punjab','Karachi|Sindh','Peshawar|Khyber Pakhtunkhwa','Quetta|Balochistan','Gilgit|Gilgit-Baltistan','Muzaffarabad|Azad Jammu and Kashmir']);
+S('Pakistan Studies','Geography of Pakistan','Which of the following {d}?','{a} {d}.',[
+'Indus River|is the longest river in Pakistan','K2|is the highest mountain in Pakistan','Thar Desert|lies in the south-east of Pakistan','Arabian Sea|lies along the southern coast of Pakistan','Khunjerab Pass|is the border crossing between Pakistan and China','Tarbela Dam|is the largest earth-filled dam in Pakistan','Mangla Dam|is built on the Jhelum River','Balochistan|is the largest province of Pakistan by area','Punjab|is the most populous province of Pakistan','Karakoram Highway|is sometimes called the Eighth Wonder of the World']);
+S('Geography','World geography','Which of the following {d}?','{a} {d}.',[
+'Pacific Ocean|is the largest ocean','Mount Everest|is the highest mountain above sea level','Sahara|is the largest hot desert','Asia|is the largest continent by area','Australia|is the smallest continent','Amazon Rainforest|is the largest tropical rainforest','Russia|is the largest country by area','Vatican City|is the smallest country in the world','Dead Sea|has a shore that is the lowest land point on Earth','Antarctica|is the coldest continent','Mariana Trench|is the deepest part of the oceans','Greenland|is the largest island in the world']);
+S('Pakistan Studies','Important years','In which year {d}?','The answer is {a}.',[
+'1947|did Pakistan gain independence','1940|was the Lahore Resolution passed','1956|was Pakistan\'s first constitution adopted','1973|was the present Constitution of Pakistan adopted','1971|did East Pakistan become Bangladesh','1948|did Quaid-e-Azam Muhammad Ali Jinnah pass away','1857|did the Indian uprising against the East India Company begin','1906|was the All-India Muslim League founded','1998|did Pakistan conduct its nuclear tests','1930|did Allama Iqbal deliver the Allahabad Address','2005|did a major earthquake strike Kashmir and northern Pakistan','1965|did the Indo-Pakistani war that ended with the Tashkent Declaration take place']);
+S('Pakistan Studies','Famous Pakistanis','Who {d}?','{a} {d}.',[
+'Muhammad Ali Jinnah|is the founder of Pakistan and is known as Quaid-e-Azam','Allama Muhammad Iqbal|is the national poet of Pakistan','Liaquat Ali Khan|became the first Prime Minister of Pakistan','Fatima Jinnah|is known as Madar-e-Millat, the Mother of the Nation','Abdul Sattar Edhi|founded the Edhi Foundation, known for humanitarian service','Malala Yousafzai|is the youngest Nobel Peace Prize winner','Abdul Qadeer Khan|is known as the father of the nuclear programme of Pakistan','Arfa Karim|became the youngest Microsoft Certified Professional in 2004','Sir Syed Ahmad Khan|founded the Aligarh movement to promote modern education']);
+S('Pakistan Studies','National symbols','What is Pakistan\'s national {d}?','{a} is Pakistan\'s national {d}.',[
+'Markhor|animal','Jasmine|flower','Field hockey|sport','Deodar|tree','Chukar|bird','Urdu|language','Mango|fruit','Rupee|currency']);
+S('Islamiat','Pillars of Islam','Which pillar of Islam {d}?','{a} {d}.',[
+'Shahada|is the declaration of faith','Salah|is the offering of the five daily prayers','Zakat|is giving a fixed share of wealth to those in need','Sawm|is fasting in the month of Ramadan','Hajj|is the pilgrimage to Makkah']);
+S('Islamiat','Islamic months','Which month {d}?','{a} {d}.',[
+'Ramadan|is the month of fasting','Muharram|is the first month of the Islamic calendar','Dhul Hijjah|is the month in which Hajj takes place','Shawwal|is the month in which Eid ul-Fitr falls','Rabi ul Awwal|is the month in which the Prophet Muhammad (peace be upon him) was born']);
+S('Islamiat','Islamic numbers','What is {d}?','{a} is {d}.',[
+'114|the number of surahs in the Holy Quran','30|the number of paras (juz) in the Holy Quran','99|the number of names of Allah known as Asma ul Husna','7|the number of rounds of tawaf around the Kaaba','5|the number of obligatory daily prayers']);
+
+/* ---------- ENGLISH ---------- */
+S('English','Parts of speech','Which part of speech is {d}?','{a} is {d}.',[
+'Noun|a word that names a person, place or thing','Verb|a word that shows an action or a state','Adjective|a word that describes a noun','Adverb|a word that describes a verb, an adjective or another adverb','Pronoun|a word that takes the place of a noun','Preposition|a word that shows how a noun relates to another word, such as in or on','Conjunction|a word that joins words or sentences, such as and or but','Interjection|a word that shows sudden emotion, such as wow']);
+S('English','Antonyms','What is the opposite of {d}?','The opposite of {d} is {a}.',[
+'cold|hot','dark|light','empty|full','ancient|modern','generous|selfish','brave|cowardly','difficult|easy','expand|contract','victory|defeat','rapid|slow','strong|weak','honest|dishonest','increase|decrease','accept|reject','arrive|depart']);
+S('English','Synonyms','Which word means the same as {d}?','{a} means the same as {d}.',[
+'large|big','quick|fast','happy|joyful','begin|start','purchase|buy','assist|help','silent|quiet','rich|wealthy','clever|intelligent','choose|select','finish|complete','weary|tired','correct|right']);
+S('English','Tenses','Which tense {d}?','{a} {d}.',[
+'Simple present|is used for habits and facts (She walks to school)','Simple past|is used for finished actions (She walked to school)','Present continuous|is used for actions happening now (She is walking)','Future simple|is used for actions that will happen (She will walk)','Present perfect|links the past to now (She has walked)','Past continuous|shows an action in progress in the past (She was walking)']);
+S('English','Figures of speech','Which figure of speech {d}?','{a} {d}.',[
+'Simile|compares two things using like or as','Metaphor|says that one thing is another thing','Personification|gives human qualities to non-human things','Hyperbole|uses deliberate exaggeration','Alliteration|repeats the same starting sound in nearby words','Onomatopoeia|uses words that imitate sounds, such as buzz']);
+S('English','Punctuation','Which punctuation mark {d}?','{a} {d}.',[
+'Full stop|ends a statement','Question mark|ends a question','Comma|separates items in a list or parts of a sentence','Apostrophe|shows possession or a missing letter','Exclamation mark|shows strong feeling or surprise','Colon|introduces a list or an explanation','Semicolon|joins two closely related sentences','Quotation marks|can show the exact words someone said','Hyphen|joins words, such as well-known']);
+S('English','Authors and books','Who wrote {d}?','{a} wrote {d}.',[
+'William Shakespeare|Romeo and Juliet','Allama Iqbal|Bang-e-Dra','Charles Dickens|Oliver Twist','Jane Austen|Pride and Prejudice','George Orwell|Animal Farm','Mirza Ghalib|Diwan-e-Ghalib','Rudyard Kipling|The Jungle Book','Mark Twain|The Adventures of Tom Sawyer','Mary Shelley|Frankenstein','J. K. Rowling|the Harry Potter books','Saadat Hasan Manto|the short story Toba Tek Singh','Bapsi Sidhwa|the novel Ice-Candy Man']);
+
+/* ---------- GENERAL KNOWLEDGE AND STUDY SKILLS ---------- */
+S('General Knowledge','Inventions','Who is credited with inventing {d}?','{a} is credited with inventing {d}.',[
+'Alexander Graham Bell|the telephone','Wright brothers|the first powered aeroplane','Tim Berners-Lee|the World Wide Web','Johannes Gutenberg|the movable-type printing press in Europe','Karl Benz|the first practical petrol-powered car','Guglielmo Marconi|practical radio communication','Alessandro Volta|the electric battery','Louis Pasteur|pasteurisation','Thomas Edison|the phonograph']);
+S('General Knowledge','Famous firsts','Who was the first {d}?','{a} was the first {d}.',[
+'Neil Armstrong|person to walk on the Moon','Yuri Gagarin|person to travel into space','Muhammad Ali Jinnah|Governor-General of Pakistan','Liaquat Ali Khan|Prime Minister of Pakistan','Benazir Bhutto|woman to lead a Muslim-majority country as prime minister','Edmund Hillary and Tenzing Norgay|people confirmed to reach the summit of Mount Everest','Valentina Tereshkova|woman to travel into space']);
+S('General Knowledge','Important days','On which date {d}?','{a} {d}.',[
+'14 August|is Pakistan\'s Independence Day','23 March|is Pakistan Day','25 December|is the birthday of Quaid-e-Azam','9 November|is Iqbal Day, the birthday of Allama Iqbal','6 September|is Defence Day','11 September|is the death anniversary of Quaid-e-Azam','5 February|is Kashmir Solidarity Day','1 May|is Labour Day','5 June|is World Environment Day','8 March|is International Women\'s Day','21 February|is International Mother Language Day','24 January|is the International Day of Education']);
+S('General Knowledge','Sports and games','Which sport or game {d}?','{a} {d}.',[
+'Cricket|is played with a bat, a ball and wickets','Field hockey|is played with sticks and a small hard ball','Football|is played with a round ball that players mostly cannot touch with their hands','Tennis|is played with rackets over a net on a court','Badminton|is played with a shuttlecock','Squash|is played with a racket in an enclosed court','Basketball|is played by throwing a ball through a hoop','Kabaddi|is a contact team sport in which a raider tries to tag defenders while holding one breath','Chess|is played on a board of 64 squares']);
+S('General Knowledge','Currencies','What is the currency of {d}?','The currency of {d} is the {a}.',[
+'Pakistani rupee|Pakistan','Indian rupee|India','Taka|Bangladesh','Afghani|Afghanistan','Iranian rial|Iran','Yuan|China','US dollar|the United States','Pound sterling|the United Kingdom','Euro|France','Yen|Japan','Saudi riyal|Saudi Arabia','Dirham|the United Arab Emirates','Turkish lira|Turkey','Ringgit|Malaysia']);
+S('General Knowledge','Environment','What is the term for {d}?','{a} is the term for {d}.',[
+'Global warming|the rise in the average temperature of Earth','Climate change|long-term changes in temperature and weather patterns','Greenhouse effect|the trapping of heat in the atmosphere by certain gases','Deforestation|the clearing of forests on a large scale','Recycling|processing used materials into new products','Renewable energy|energy from sources that do not run out, such as the sun and wind','Pollution|the release of harmful substances into the environment','Biodiversity|the variety of living things in an area','Fossil fuels|fuels formed from ancient plants and animals, such as coal and oil','Conservation|protecting and carefully managing natural resources','Afforestation|planting trees on land that was not recently forest']);
+S('General Knowledge','Civics','Which of these {d}?','{a} {d}.',[
+'Democracy|means rule by the people through voting','Constitution|is the set of basic laws of a country','Parliament|is the law-making body of a country','Judiciary|interprets the laws and runs the courts','Executive|carries out the laws and runs the government','Citizen|is a person with legal membership of a country','Election|is when people vote to choose their representatives','Tax|is money collected by the government to pay for public services','Fundamental rights|are basic rights that the constitution guarantees to citizens']);
+S('Study Skills','Study techniques','Which study technique {d}?','{a} {d}.',[
+'Active recall|means testing yourself instead of only rereading','Spaced repetition|means reviewing material at increasing intervals','Pomodoro technique|uses short focused sessions followed by short breaks','Mind map|organises ideas in a diagram around a central topic','Summarising|puts the main ideas in your own shorter words','Mnemonic|is a memory aid such as a rhyme or an acronym','Past paper practice|helps you learn the exam format and manage your time']);
+
+/* =================== ENGINE =================== */
+var POOL = [];
+// Word-pair sets work in both directions (hot/cold and cold/hot).
+SETS.forEach(function (st) {
+  if (st.title === 'Antonyms' || st.title === 'Synonyms') st.items = st.items.concat(st.items.map(function (it) { return [it[1], it[0]]; }));
+});
+SETS.forEach(function (st, si) {
+  st.items.forEach(function (it) {
+    var a = it[0], d = it[1];
+    var fill = function (t) { return t.split('{a}').join(a).split('{d}').join(d); };
+    var e = fill(st.et); e = e.charAt(0).toUpperCase() + e.slice(1);
+    POOL.push({ id: POOL.length, si: si, subject: st.subject, title: st.title, a: a, d: d, q: fill(st.qt), e: e, hideA: st.title === 'Antonyms' || st.title === 'Synonyms' });
+  });
+});
+var SUBJECTS = SETS.map(function (s) { return s.subject; }).filter(function (v, i, arr) { return arr.indexOf(v) === i; });
+
+var STOP = new Set('a an the of is are was were be been am do does did to in on at for and or with by from as it its this that these those what which who whom whose when where why how can could should would will shall may might me my you your we our they their them he she his her i tell explain define describe about mean means meaning called give please pls kya hai hain ka ki ke se mein ko batao bataen samjhao'.split(' '));
+function stem(w) { if (w.length > 4 && w.slice(-3) === 'ies') return w.slice(0, -3) + 'y'; if (w.length > 3 && w.slice(-1) === 's' && w.slice(-2) !== 'ss') return w.slice(0, -1); return w; }
+function tokens(s) {
+  return (String(s).toLowerCase().replace(/[^a-z0-9\u00b0\u00b2\u00b3 ]+/g, ' ').split(/\s+/)).filter(function (w) { return w && !STOP.has(w); }).map(stem);
+}
+function uniq(a) { return a.filter(function (v, i) { return a.indexOf(v) === i; }); }
+
+var DF = {};
+POOL.forEach(function (p) {
+  p.aT = p.hideA ? [] : uniq(tokens(p.a)); p.dT = uniq(tokens(p.hideA ? p.q : p.q + ' ' + p.a));
+  p.dT.forEach(function (t) { DF[t] = (DF[t] || 0) + 1; });
+});
+var N = POOL.length;
+function idf(t) { return Math.log(N / (1 + (DF[t] || 0))) + 0.5; }
+var MAXIDF = Math.log(N) + 0.5;
+
+function rank(query, minCov) {
+  var qt = uniq(tokens(query));
+  if (!qt.length) return [];
+  var total = 0; qt.forEach(function (t) { total += DF[t] ? idf(t) : MAXIDF; });
+  return POOL.map(function (p) {
+    var m = 0;
+    qt.forEach(function (t) { if (p.dT.indexOf(t) >= 0) { m += idf(t); if (p.aT.indexOf(t) >= 0) m += idf(t) * 0.5; } });
+    var cov = Math.min(1, m / total);
+    return { p: p, score: m * cov, cov: cov };
+  }).filter(function (x) { return x.cov >= minCov; }).sort(function (a, b) { return b.score - a.score; });
+}
+function search(query) {
+  var scored = rank(query, 0.6);
+  if (!scored.length) return { results: [], none: true, close: closest(query) };
+  var top = scored[0].score;
+  return { results: scored.filter(function (x) { return x.score >= top * 0.75; }).slice(0, 6).map(function (x) { return x.p; }), none: false };
+}
+function closest(query) {
+  var seen = {}, out = [];
+  rank(query, 0.34).forEach(function (x) { if (out.length < 4 && !seen[x.p.title]) { seen[x.p.title] = 1; out.push(x.p); } });
+  return out;
+}
+
+function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+function mcq(p) {
+  var others = shuffle(SETS[p.si].items.map(function (x) { return x[0]; }).filter(function (x) { return x !== p.a; })).slice(0, 3);
+  var opts = shuffle([p.a].concat(others));
+  return { id: p.id, subject: p.subject, q: p.q, options: opts, answer: opts.indexOf(p.a), explanation: p.e, tag: p.subject + ' - ' + p.title };
+}
+function makeQuiz(filter, count) {
+  var pool = POOL.filter(filter);
+  return shuffle(pool).slice(0, Math.min(count, pool.length)).map(mcq);
+}
+
+/* ---- notes: extractive summary and fill-in-the-blank questions (no AI model) ---- */
+function sentences(text) {
+  return text.replace(/\r/g, '').split(/(?<=[.!?])\s+|\n+/).map(function (s) { return s.trim(); }).filter(function (s) { return s.length > 12; });
+}
+function words(s) { return (s.toLowerCase().match(/[a-z][a-z'-]*/g) || []).filter(function (w) { return w.length > 2 && !STOP.has(w); }); }
+function freqOf(text) { var f = {}; words(text).forEach(function (w) { f[w] = (f[w] || 0) + 1; }); return f; }
+function pickSentences(ss, f, k) {
+  var scored = ss.map(function (s, i) { var w = words(s); var sc = w.reduce(function (a, x) { return a + (f[x] || 0); }, 0) / Math.pow(Math.max(w.length, 1), 0.7); return { s: s, i: i, sc: sc }; });
+  return scored.sort(function (a, b) { return b.sc - a.sc; }).slice(0, k).sort(function (a, b) { return a.i - b.i; }).map(function (x) { return x.s; });
+}
+function summarize(text) {
+  var ss = sentences(text);
+  if (ss.length < 2) return null;
+  var f = freqOf(text);
+  var k = Math.min(5, Math.max(2, Math.ceil(ss.length / 3)));
+  var picked = pickSentences(ss, f, k);
+  var terms = Object.keys(f).filter(function (w) { return w.length >= 4; }).sort(function (a, b) { return f[b] - f[a]; }).slice(0, 6);
+  return { picked: picked, terms: terms, count: ss.length };
+}
+function clozeQuiz(text) {
+  var ss = sentences(text).filter(function (s) { return s.length > 30; });
+  var f = freqOf(text);
+  var terms = Object.keys(f).filter(function (w) { return w.length >= 5; }).sort(function (a, b) { return f[b] - f[a]; }).slice(0, 14);
+  if (terms.length < 4 || ss.length < 3) return null;
+  var qs = [];
+  pickSentences(ss, f, 8).forEach(function (s) {
+    var ws = words(s).filter(function (w) { return terms.indexOf(w) >= 0; });
+    if (!ws.length || qs.length >= 6) return;
+    var t = ws[0], re = new RegExp('\\b' + t.replace(/[-']/g, '\\$&') + '\\b', 'ig');
+    var others = shuffle(terms.filter(function (x) { return x !== t; })).slice(0, 3);
+    var opts = shuffle([t].concat(others));
+    qs.push({ q: 'Fill in the blank: ' + s.replace(re, '_____'), options: opts, answer: opts.indexOf(t), explanation: 'From your notes: ' + s, tag: 'Your notes', subject: 'Your notes', id: null });
+  });
+  return qs.length >= 3 ? qs : null;
+}
+
+/* =================== UI =================== */
+function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+var ICONS = {
+  home: '<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+  back: '<path d="M19 12H5M12 19l-7-7 7-7"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>',
+  file: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',
+  check: '<circle cx="12" cy="12" r="9"/><path d="M9 12l2 2 4-4"/>',
+  chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  shield: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
+  info: '<circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v5h1"/>',
+  volume: '<path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/>',
+  bolt: '<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
+  redo: '<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/>'
+};
+function ic(n) { return '<svg class="i" viewBox="0 0 24 24" aria-hidden="true">' + ICONS[n] + '</svg>'; }
+
+var ROUTES = [['home', 'Home'], ['ask', 'Ask'], ['sum', 'Summarize'], ['quiz', 'Practice'], ['progress', 'Progress'], ['about', 'About']];
+var TITLES = { home: 'Home', ask: 'Ask a question', sum: 'Summarize notes', quiz: 'Practice MCQs', progress: 'My progress', about: 'About TaleemAI' };
+var $panel = document.getElementById('panel'), $nav = document.getElementById('nav'), $crumb = document.getElementById('crumb');
+document.getElementById('mode').textContent = 'Offline Edition: ' + POOL.length + ' built-in questions and answers across ' + SUBJECTS.length + ' subjects. Works without internet. Answers come from the built-in library, not a live AI model.';
+
+var state = { tab: 'home', query: '', out: null, notes: '', sum: null, quiz: null, qsetup: { subject: 'all', count: 10 }, qerr: '', confirm: '' };
+var EXAMPLES = shuffle(POOL).slice(0, 4).map(function (p) { return p.q; });
+var LETTERS = ['A', 'B', 'C', 'D'];
+var COLORS = ['#0b6e4f', '#1a73e8', '#c2410c', '#7c3aed', '#be185d', '#0e7490', '#4d7c0f', '#b45309', '#334155', '#9d174d', '#047857'];
+
+/* ----- progress (saved only in this browser) ----- */
+function blankStats() { return { answered: 0, correct: 0, subj: {}, wrong: [], hist: [] }; }
+function loadStats() { try { var s = JSON.parse(localStorage.getItem('taleemai.v1')); if (s && typeof s.answered === 'number' && s.subj && s.wrong && s.hist) return s; } catch (e) { /* storage unavailable */ } return blankStats(); }
+var stats = loadStats();
+function saveStats() { try { localStorage.setItem('taleemai.v1', JSON.stringify(stats)); } catch (e) { /* ignore */ } }
+function record(q, ok) {
+  stats.answered++; if (ok) stats.correct++;
+  var o = stats.subj[q.subject] || (stats.subj[q.subject] = { a: 0, c: 0 }); o.a++; if (ok) o.c++;
+  if (q.id != null) {
+    var i = stats.wrong.indexOf(q.id);
+    if (ok && i >= 0) stats.wrong.splice(i, 1);
+    if (!ok && i < 0) { stats.wrong.push(q.id); if (stats.wrong.length > 40) stats.wrong.shift(); }
+  }
+  saveStats();
+}
+function pct(a, b) { return b ? Math.round(a / b * 100) : 0; }
+
+/* ----- routing: hash based so the browser Back button works too ----- */
+function routeFromHash() { var t = location.hash.slice(1); return ROUTES.some(function (r) { return r[0] === t; }) ? t : 'home'; }
+function go(t) { if (routeFromHash() === t && location.hash === '#' + t) { state.tab = t; render(true); } else location.hash = t; }
+window.addEventListener('hashchange', function () { state.tab = routeFromHash(); state.confirm = ''; render(true); });
+
+function render(focusHeading) {
+  $nav.innerHTML = ROUTES.map(function (r) { return '<button data-go="' + r[0] + '"' + (state.tab === r[0] ? ' class="active" aria-current="page"' : '') + '>' + r[1] + '</button>'; }).join('');
+  $crumb.innerHTML = state.tab === 'home' ? '' : '<div class="crumb"><button class="ghost" data-act="back">' + ic('back') + ' Back</button><button class="ghost" data-act="home">' + ic('home') + ' Home</button><span>/ ' + TITLES[state.tab] + '</span></div>';
+  var m = { home: homeHtml, ask: askHtml, sum: sumHtml, quiz: quizHtml, progress: progHtml, about: aboutHtml };
+  $panel.innerHTML = m[state.tab]();
+  document.title = TITLES[state.tab] + ' - TaleemAI';
+  if (focusHeading) { var h = $panel.querySelector('h1,h2'); if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); } window.scrollTo(0, 0); }
+}
+
+/* ----- pages ----- */
+function chipsHtml() { return '<div class="chips" aria-label="Example questions">' + EXAMPLES.map(function (e) { return '<button class="chip" data-act="ex" data-q="' + esc(e) + '">' + esc(e) + '</button>'; }).join('') + '</div>'; }
+function homeHtml() {
+  var h = '<section class="hero"><div class="hero-in"><p class="eyebrow">AI for Civic Solutions Hackathon 2026 &middot; Education</p>' +
+    '<h1>Learn simply. Seekhna ab aasan.</h1><p class="hero-sub">Ask a question, summarize your notes and practise MCQs with explanations, all in one place. Built to make learning easier to reach for students.</p>' +
+    '<form data-form="hero" class="hero-form"><label class="sr-only" for="hq">Ask a question</label><input id="hq" type="text" maxlength="200" autocomplete="off" placeholder="Try: What is photosynthesis?"><button class="cta" type="submit">' + ic('search') + ' Ask</button></form>' + chipsHtml() + '</div></section>';
+  h += '<section class="stats" aria-label="Library size"><div class="stat"><b>' + POOL.length + '</b><span>built-in questions</span></div><div class="stat"><b>' + SETS.length + '</b><span>topics</span></div><div class="stat"><b>' + SUBJECTS.length + '</b><span>subjects</span></div><div class="stat"><b>0</b><span>sign-ups or personal data</span></div></section>';
+  if (stats.answered > 0) h += '<div class="banner"><span><strong>Your progress:</strong> ' + stats.answered + ' questions answered, ' + pct(stats.correct, stats.answered) + '% correct.</span><button class="ghost" data-go="progress">' + ic('chart') + ' View progress</button></div>';
+  h += '<h2>What would you like to do?</h2><div class="cards3">' +
+    '<button class="action" data-go="ask"><div class="ic">' + ic('search') + '</div><b>Ask a question</b><span>Get a clear answer to a topic or question from the library.</span></button>' +
+    '<button class="action" data-go="sum"><div class="ic">' + ic('file') + '</div><b>Summarize notes</b><span>Paste notes for key points, key terms and a quiz made from them.</span></button>' +
+    '<button class="action" data-go="quiz"><div class="ic">' + ic('check') + '</div><b>Practice MCQs</b><span>Test yourself and read why each answer is right or wrong.</span></button></div>';
+  h += '<div class="banner"><span><strong>Short on time?</strong> Take a quick 5-question challenge from any subject.</span><button class="primary" data-act="quick5">' + ic('bolt') + ' Start quick 5</button></div>';
+  h += '<h2>Practise by subject</h2><div class="subjects">' + SUBJECTS.map(function (s, i) {
+    var n = POOL.filter(function (p) { return p.subject === s; }).length;
+    return '<button class="subj" data-act="subject" data-s="' + esc(s) + '"><span class="badge" style="background:' + COLORS[i % COLORS.length] + '">' + esc(s.charAt(0)) + '</span><span><b>' + esc(s) + '</b><small>' + n + ' questions</small></span></button>';
+  }).join('') + '</div>';
+  h += '<h2>How it works</h2><div class="steps"><div class="step"><b>Choose a tool</b><br><span class="meta">Ask, summarize or practise.</span></div><div class="step"><b>Get an instant answer</b><br><span class="meta">Short, clear and matched to your question.</span></div><div class="step"><b>Check and improve</b><br><span class="meta">Quiz yourself, then revisit weak topics in Progress.</span></div></div>';
+  h += '<h2>Why TaleemAI</h2><div class="split"><div class="panelbox"><h3>The problem</h3><p>Many students find complex concepts hard to understand and have little help preparing notes or practising for exams, especially when material is not in a language they follow easily. Tutoring is not available or affordable for every family.</p></div>' +
+    '<div class="panelbox"><h3>' + ic('shield') + ' Built responsibly</h3><ul><li>No accounts and no personal data collected.</li><li>Progress stays on your device only.</li><li>Answers are labelled as coming from a built-in library, and you are reminded to verify them.</li><li>Questions outside the library get a clear message instead of a guess.</li></ul></div></div>';
+  return h;
+}
+function askHtml() {
+  var h = '<h2>Ask a question</h2><p class="lead">Type a question or a topic, for example a science term, a formula, a capital city or a date.</p>' +
+    '<form data-form="ask"><label class="label" for="q">Your question</label><div class="row"><input id="q" type="text" maxlength="200" autocomplete="off" value="' + esc(state.query) + '" placeholder="For example: Which gas turns limewater milky?"><button class="primary" type="submit">' + ic('search') + ' Get answer</button></div></form>' + chipsHtml();
+  var o = state.out;
+  if (o && o.error) h += '<div class="error" role="alert">' + esc(o.error) + '</div>';
+  else if (o && o.none) {
+    h += '<div class="card fallback" role="status"><h3>Is sawal ka jawab library mein nahi mila</h3>' +
+      '<p>Mujhe is sawal ka jawab apni built-in library mein nahi mila. Meharbani kar ke sawal ko chhote alfaz mein dobara likhein (jaise sirf topic ka naam), ya neeche diye gaye topics mein se koi chunein aur practice karein.</p>' +
+      '<p class="meta">I could not find this in the built-in library of ' + POOL.length + ' questions. Try shorter keywords, such as just the topic name, or pick a topic below. Offline Edition only knows what is stored in its library.</p>';
+    if (o.close && o.close.length) h += '<h4>Did you mean</h4><div class="chips">' + o.close.map(function (p) { return '<button class="chip" data-act="ex" data-q="' + esc(p.q) + '">' + esc(p.q) + '</button>'; }).join('') + '</div>';
+    h += '</div>';
+  } else if (o) {
+    h += o.results.map(function (p) {
+      return '<article class="card"><p class="qline">' + esc(p.q) + '</p><p>' + esc(p.e) + '</p><p class="meta">' + esc(p.subject) + ' &middot; ' + esc(p.title) + '</p><div class="endrow" style="justify-content:flex-start;margin-top:8px">' +
+        '<button class="ghost" data-act="setquiz" data-i="' + p.si + '">' + ic('check') + ' Practise this topic</button>' + (window.speechSynthesis ? '<button class="ghost" data-act="listen" data-id="' + p.id + '">' + ic('volume') + ' Listen</button>' : '') + '</div></article>';
+    }).join('') + '<p class="meta">Answers come from the built-in library. Verify important facts with your textbook or teacher.</p>';
+  }
+  return h + browseHtml();
+}
+function browseHtml() {
+  return '<h2>Browse topics</h2>' + SUBJECTS.map(function (sub) {
+    return '<p class="meta" style="margin:10px 0 0"><strong>' + esc(sub) + '</strong></p><div class="setlist">' + SETS.map(function (s, i) { return { s: s, i: i }; }).filter(function (x) { return x.s.subject === sub; }).map(function (x) {
+      return '<button class="setbtn" data-act="setquiz" data-i="' + x.i + '">' + esc(x.s.title) + '<small>' + x.s.items.length + ' questions &middot; practise</small></button>';
+    }).join('') + '</div>';
+  }).join('');
+}
+function sumHtml() {
+  var h = '<h2>Summarize your notes</h2><p class="lead">Paste your class notes to get a short revision summary, key terms and a fill-in-the-blank quiz. This edition selects the most important sentences from your notes; it does not write new text.</p>' +
+    '<form data-form="sum"><label class="label" for="notes">Your notes</label><textarea id="notes" rows="9" maxlength="6000" placeholder="Paste at least a few sentences. Please do not include personal information.">' + esc(state.notes) + '</textarea>' +
+    '<div class="endrow"><button class="primary" type="submit">' + ic('file') + ' Summarize</button></div></form>';
+  var s = state.sum;
+  if (s && s.error) h += '<div class="error" role="alert">' + esc(s.error) + '</div>';
+  else if (s) {
+    h += '<article class="card"><h3>Summary of your notes</h3><p class="meta">Extractive summary: ' + s.picked.length + ' of ' + s.count + ' sentences selected from your notes.</p><h4>Key points</h4><ul>' +
+      s.picked.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul><h4>Key terms</h4><p>' + s.terms.map(function (t) { return esc(t); }).join(', ') +
+      '</p><div class="endrow"><button class="primary" data-act="cloze">' + ic('check') + ' Make a quiz from these notes</button></div></article>';
+  }
+  return h;
+}
+function quizHtml() {
+  var z = state.quiz;
+  if (!z) {
+    var h = '<h2>Practice MCQs</h2><p class="lead">Choose a subject and the number of questions. Every answer comes with an explanation.</p>' +
+      '<form data-form="quiz"><div class="grid2"><div><label class="label" for="qs">Subject</label><select id="qs"><option value="all">All subjects</option>' +
+      SUBJECTS.map(function (s) { return '<option value="' + esc(s) + '"' + (state.qsetup.subject === s ? ' selected' : '') + '>' + esc(s) + '</option>'; }).join('') + '</select></div>' +
+      '<div><label class="label" for="qc">Number of questions</label><select id="qc">' + [5, 10, 15, 20].map(function (n) { return '<option' + (state.qsetup.count === n ? ' selected' : '') + '>' + n + '</option>'; }).join('') + '</select></div></div>' +
+      '<div class="endrow" style="justify-content:flex-start"><button class="primary" type="submit">' + ic('check') + ' Start quiz</button>' + (stats.wrong.length ? '<button type="button" class="ghost" data-act="weak">' + ic('redo') + ' Practise my weak spots (' + stats.wrong.length + ')</button>' : '') + '</div></form>';
+    if (state.qerr) h += '<div class="error" role="alert">' + esc(state.qerr) + '</div>';
+    return h + browseHtml();
+  }
+  var total = z.qs.length;
+  if (z.i >= total) {
+    var score = z.ans.filter(function (a, i) { return a === z.qs[i].answer; }).length;
+    return '<h2>Quiz complete</h2><div class="card"><p class="big">' + score + ' / ' + total + '</p><p>' + (score === total ? 'Perfect score. Try another subject.' : score >= total / 2 ? 'Good work. Review the questions you missed below.' : 'Keep going. Read the explanations below and try again.') + '</p><ol class="review">' +
+      z.qs.map(function (q, i) { var r = z.ans[i] === q.answer; return '<li><p><strong>' + esc(q.q) + '</strong></p><p class="' + (r ? 'ok' : 'bad') + '">' + (r ? 'You answered correctly: ' : 'You chose "' + esc(q.options[z.ans[i]]) + '". Correct answer: ') + esc(q.options[q.answer]) + '</p><p class="meta">' + esc(q.explanation) + '</p></li>'; }).join('') +
+      '</ol><div class="endrow"><button class="ghost" data-act="retry">' + ic('redo') + ' Retry same quiz</button><button class="ghost" data-go="progress">' + ic('chart') + ' My progress</button><button class="primary" data-act="newquiz">New quiz</button></div></div>';
+  }
+  var q = z.qs[z.i], sc = z.ans.filter(function (a, i) { return a === z.qs[i].answer; }).length;
+  return '<h2>' + esc(z.label) + '</h2><div class="card"><div class="progress" aria-hidden="true"><span style="width:' + (z.i / total * 100) + '%"></span></div>' +
+    '<div class="qtop"><p class="meta" style="margin:0">Question ' + (z.i + 1) + ' of ' + total + ' &middot; ' + esc(q.tag) + ' &middot; Score so far: ' + sc + '</p><button class="ghost" data-act="exit">Exit quiz</button></div>' +
+    (state.confirm === 'exit' ? '<div class="confirm" role="alertdialog" aria-label="Leave quiz"><span>Leave this quiz? Answers you have already checked are kept in your progress.</span><button class="danger" data-act="exitnow">Leave quiz</button><button class="ghost" data-act="stay">Keep going</button></div>' : '') +
+    '<h3 id="qh" tabindex="-1" style="margin-top:14px">' + esc(q.q) + '</h3><fieldset' + (z.checked ? ' disabled' : '') + '><legend class="sr-only">Choose one answer. Keys A to D also work.</legend>' +
+    q.options.map(function (o, i) {
+      var c = 'option';
+      if (z.checked && i === q.answer) c += ' correct'; else if (z.checked && i === z.picked) c += ' wrong'; else if (!z.checked && i === z.picked) c += ' selected';
+      return '<label class="' + c + '"><input type="radio" name="opt" value="' + i + '"' + (z.picked === i ? ' checked' : '') + '><span class="letter">' + LETTERS[i] + '</span><span>' + esc(o) + '</span>' +
+        (z.checked && i === q.answer ? '<span class="tag">Correct answer</span>' : '') + (z.checked && i === z.picked && i !== q.answer ? '<span class="tag">Your answer</span>' : '') + '</label>';
+    }).join('') + '</fieldset>' +
+    (z.checked ? '<div class="explain" role="status"><strong>' + (z.picked === q.answer ? 'Correct.' : 'Not quite.') + '</strong> ' + esc(q.explanation) + '</div>' : '') +
+    '<div class="endrow">' + (z.checked ? '<button class="primary" data-act="next">' + (z.i + 1 === total ? 'See results' : 'Next question') + '</button>' : '<button class="primary" data-act="check"' + (z.picked === null ? ' disabled' : '') + '>Check answer</button>') + '</div></div>';
+}
+function progHtml() {
+  var h = '<h2>My progress</h2><p class="lead">Your quiz results, saved only in this browser on this device.</p>';
+  if (!stats.answered) return h + '<div class="card fallback"><h3>No quizzes yet</h3><p>Answer a few questions and your results will appear here, including the topics you should revise.</p><div class="endrow" style="justify-content:flex-start"><button class="primary" data-act="quick5">' + ic('bolt') + ' Start quick 5</button></div></div>';
+  h += '<div class="stats"><div class="stat"><b>' + stats.answered + '</b><span>questions answered</span></div><div class="stat"><b>' + pct(stats.correct, stats.answered) + '%</b><span>correct overall</span></div><div class="stat"><b>' + stats.hist.length + '</b><span>quizzes completed</span></div><div class="stat"><b>' + stats.wrong.length + '</b><span>weak spots to revise</span></div></div>';
+  var subs = Object.keys(stats.subj).sort(function (a, b) { return stats.subj[b].a - stats.subj[a].a; });
+  h += '<h2>By subject</h2><div class="card"><div class="bars">' + subs.map(function (s) { var o = stats.subj[s], p = pct(o.c, o.a); return '<div class="barrow"><span>' + esc(s) + '</span><div class="barbg" role="img" aria-label="' + p + ' percent correct"><i style="width:' + p + '%"></i></div><span>' + p + '% (' + o.c + '/' + o.a + ')</span></div>'; }).join('') + '</div></div>';
+  if (stats.wrong.length) h += '<div class="banner"><span><strong>' + stats.wrong.length + ' questions</strong> you got wrong are waiting for another try.</span><button class="primary" data-act="weak">' + ic('redo') + ' Practise weak spots</button></div>';
+  if (stats.hist.length) h += '<h2>Recent quizzes</h2><div class="card" style="overflow-x:auto"><table><thead><tr><th>Date</th><th>Quiz</th><th>Score</th></tr></thead><tbody>' + stats.hist.slice().reverse().map(function (r) { return '<tr><td>' + esc(new Date(r.t).toLocaleDateString()) + '</td><td>' + esc(r.label) + '</td><td>' + r.score + ' / ' + r.total + '</td></tr>'; }).join('') + '</tbody></table></div>';
+  h += '<div class="endrow" style="justify-content:flex-start">' + (state.confirm === 'reset' ? '<div class="confirm" role="alertdialog" aria-label="Reset progress"><span>Delete all saved progress on this device?</span><button class="danger" data-act="resetnow">Yes, delete</button><button class="ghost" data-act="stay">Cancel</button></div>' : '<button class="ghost" data-act="reset">Reset my progress</button>') + '</div>';
+  return h;
+}
+function aboutHtml() {
+  return '<h2>About TaleemAI</h2><p class="lead">An AI-powered personalized learning assistant for students. This is the Offline Edition for the AI for Civic Solutions Hackathon 2026.</p>' +
+    '<div class="split"><div class="panelbox"><h3>The challenge</h3><p>Students struggle to understand complex academic concepts, prepare study notes and practise for exams, especially when learning resources are not available in a language they understand easily.</p></div>' +
+    '<div class="panelbox"><h3>The solution</h3><p>TaleemAI puts simple explanations, note summaries and MCQs with explanations in one place. The full version uses an AI language model for English and Roman Urdu; this edition uses a built-in library so it works anywhere.</p></div></div>' +
+    '<div class="split"><div class="panelbox"><h3>' + ic('shield') + ' Responsible use</h3><ul><li>No accounts, no tracking, no personal data collected.</li><li>Progress is stored only in your browser and can be deleted in Progress.</li><li>Answers can be incomplete or wrong. Check them with your textbook or teacher.</li><li>It does not grade students or make decisions about them.</li></ul></div>' +
+    '<div class="panelbox"><h3>' + ic('info') + ' Honest limits</h3><ul><li>Answers come from a fixed library of ' + POOL.length + ' items, not a live AI model.</li><li>The summarizer selects sentences from your notes; it does not rewrite them.</li><li>Output is in English. Roman Urdu answers need the AI version.</li><li>A prototype, not an official education service.</li></ul></div></div>' +
+    '<div class="card"><h3>Built by</h3><p>Mahnoor Yasir &middot; Participant ID CLS-HT-2026-06 &middot; Solo entry &middot; Education track</p><p class="meta">AI for Civic Solutions Hackathon 2026, organised by CODELOGIX Solutions.</p></div>';
+}
+
+/* ----- actions ----- */
+function startQuiz(qs, label) {
+  if (!qs.length) { state.qerr = 'No questions available for that choice.'; return go('quiz'); }
+  state.quiz = { qs: qs, i: 0, picked: null, checked: false, ans: [], label: label || 'Practice quiz', logged: false }; state.qerr = ''; state.confirm = '';
+  go('quiz'); var h = document.getElementById('qh'); if (h) h.focus();
+}
+function doAsk(q, fromHome) {
+  state.query = q.trim();
+  state.out = state.query ? search(state.query) : { error: 'Please type a question or topic first.' };
+  if (fromHome || state.tab !== 'ask') go('ask'); else render();
+}
+function finishLog(z) {
+  if (z.logged) return; z.logged = true;
+  var score = z.ans.filter(function (a, i) { return a === z.qs[i].answer; }).length;
+  stats.hist.push({ t: Date.now(), label: z.label, score: score, total: z.qs.length }); if (stats.hist.length > 10) stats.hist.shift(); saveStats();
+}
+function inQuizByIds(ids) { return ids.map(function (id) { return mcq(POOL[id]); }); }
+
+document.addEventListener('click', function (e) {
+  var t = e.target.closest('[data-go],[data-act]'); if (!t) return;
+  if (t.dataset.go) return go(t.dataset.go);
+  var a = t.dataset.act, z = state.quiz;
+  if (a === 'home') return go('home');
+  if (a === 'back') { if (history.length > 1) history.back(); else go('home'); return; }
+  if (a === 'ex') return doAsk(t.dataset.q, true);
+  if (a === 'setquiz') { var i = +t.dataset.i; return startQuiz(makeQuiz(function (p) { return p.si === i; }, 10), SETS[i].title); }
+  if (a === 'subject') { var s = t.dataset.s; return startQuiz(makeQuiz(function (p) { return p.subject === s; }, 10), s + ' quiz'); }
+  if (a === 'quick5') return startQuiz(makeQuiz(function () { return true; }, 5), 'Quick 5 challenge');
+  if (a === 'weak') return startQuiz(shuffle(inQuizByIds(stats.wrong)).slice(0, 10), 'Weak spots');
+  if (a === 'cloze') { var qs = clozeQuiz(state.notes); if (!qs) { state.sum = { error: 'Your notes are too short to make a quiz. Paste at least three longer sentences.' }; return render(); } return startQuiz(qs, 'Quiz from your notes'); }
+  if (a === 'listen') { try { var p = POOL[+t.dataset.id]; speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(p.q + ' ' + p.e); u.lang = 'en-US'; speechSynthesis.speak(u); } catch (err) { /* speech not available */ } return; }
+  if (a === 'check' && z && z.picked !== null) { z.checked = true; z.ans.push(z.picked); var q = z.qs[z.i]; record(q, z.picked === q.answer); return render(); }
+  if (a === 'next' && z) { z.i++; z.picked = null; z.checked = false; if (z.i >= z.qs.length) finishLog(z); render(); var h = document.getElementById('qh') || $panel.querySelector('h2'); if (h) { h.setAttribute('tabindex', '-1'); h.focus(); } return; }
+  if (a === 'retry' && z) { state.quiz = { qs: z.qs, i: 0, picked: null, checked: false, ans: [], label: z.label, logged: false }; return render(true); }
+  if (a === 'newquiz') { state.quiz = null; return render(true); }
+  if (a === 'exit') { state.confirm = 'exit'; return render(); }
+  if (a === 'stay') { state.confirm = ''; return render(); }
+  if (a === 'exitnow') { state.quiz = null; state.confirm = ''; return go('home'); }
+  if (a === 'reset') { state.confirm = 'reset'; return render(); }
+  if (a === 'resetnow') { stats = blankStats(); saveStats(); state.confirm = ''; return render(); }
+});
+document.addEventListener('change', function (e) {
+  if (e.target.name === 'opt' && state.quiz) { state.quiz.picked = +e.target.value; render(); var c = document.querySelector('[data-act=check]'); if (c) c.focus(); }
+});
+document.addEventListener('keydown', function (e) {
+  var z = state.quiz; if (!z || state.tab !== 'quiz' || z.i >= z.qs.length || e.ctrlKey || e.metaKey || e.altKey) return;
+  var tag = (e.target.tagName || '').toLowerCase(); if (tag === 'input' && e.target.type !== 'radio' || tag === 'textarea' || tag === 'select') return;
+  var k = e.key.toLowerCase(), idx = 'abcd'.indexOf(k); if (idx < 0 && k >= '1' && k <= '4') idx = +k - 1;
+  if (idx >= 0 && !z.checked) { z.picked = idx; render(); var c = document.querySelector('[data-act=check]'); if (c) c.focus(); e.preventDefault(); }
+});
+document.addEventListener('submit', function (e) {
+  e.preventDefault(); var f = e.target.dataset.form;
+  if (f === 'hero') doAsk(document.getElementById('hq').value, true);
+  if (f === 'ask') doAsk(document.getElementById('q').value);
+  if (f === 'sum') {
+    state.notes = document.getElementById('notes').value;
+    if (state.notes.trim().length < 40) state.sum = { error: 'Please paste a few lines of notes (at least 40 characters).' };
+    else state.sum = summarize(state.notes) || { error: 'Please paste at least two full sentences so there is something to summarize.' };
+    render();
+  }
+  if (f === 'quiz') {
+    var sub = document.getElementById('qs').value, n = +document.getElementById('qc').value;
+    state.qsetup = { subject: sub, count: n };
+    startQuiz(makeQuiz(function (p) { return sub === 'all' || p.subject === sub; }, n), sub === 'all' ? 'Mixed quiz' : sub + ' quiz');
+  }
+});
+state.tab = routeFromHash();
+render(false);
+</script>
+</body>
+</html>
